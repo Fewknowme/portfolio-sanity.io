@@ -12,6 +12,22 @@ export default defineConfig({
 
   plugins: [structureTool(), visionTool()],
 
+  document: {
+    newDocumentOptions: (prev, {creationContext}) => {
+      const schemaType = creationContext?.schemaType
+      if (['about', 'skills'].includes(schemaType ?? '')) return []
+      return prev
+    },
+    actions: (prev, {schemaType}) => {
+      if (['about', 'skills'].includes(schemaType ?? '')) {
+        return prev.filter(
+          ({action}) => action && ['update', 'publish', 'discardChanges'].includes(action),
+        )
+      }
+      return prev
+    },
+  },
+
   schema: {
     types: schemaTypes,
   },
